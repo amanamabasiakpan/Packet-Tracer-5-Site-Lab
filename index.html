@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>5-Site Enterprise Network · Packet Tracer Lab</title>
+<script>
+(function(){var t=localStorage.getItem('pt5-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;})();
+</script>
+<style>
+:root{
+  --bg:#eef2f7;--surface:#fff;--surface2:#f8fafc;--hover:#f1f5f9;--ink:#0f172a;--ink2:#334155;--muted:#64748b;--line:#e2e8f0;--accent:#2563eb;--shadow:rgba(15,23,42,.12);
+  --hdr:#0f172a;--hdr2:#1e293b;--hdr-line:#334155;--hdr-ink:#e2e8f0;
+  --z-inet:#f8fafc;--z-inet-s:#cbd5e1;--z-hq:#ecfdf5;--z-hq-s:#6ee7b7;--z-br:#f5f3ff;--z-br-s:#c4b5fd;--zt:#0f172a;--zs:#475569;
+  --halo:#fff;--halo-s:#cbd5e1;--lbl:#0f172a;--lbl2:#334155;--lblh:#fff;--copper:#94a3b8;--icd:#fff;
+  --router:#2563eb;--l3:#0d9488;--switch:#7c3aed;--server:#475569;--pc:#334155;--laptop:#64748b;--phone:#d97706;--cam:#dc2626;--ap:#0891b2;
+  --wan:#2563eb;--serial:#ef4444;--trunk:#7c3aed;--wireless:#0891b2;--gre:#f97316;--gre2:#ca8a04;--sel:#f97316;--sel-bg:#fff7ed;
+  --pre:#0b1220;--pre-ink:#d1e7ff;
+}
+[data-theme=dark]{
+  --bg:#0b1120;--surface:#111827;--surface2:#0f172a;--hover:#1f2937;--ink:#e5e7eb;--ink2:#cbd5e1;--muted:#94a3b8;--line:#1f2937;--accent:#3b82f6;--shadow:rgba(0,0,0,.5);
+  --hdr:#020617;--hdr2:#0f172a;--hdr-line:#1e293b;--hdr-ink:#e2e8f0;
+  --z-inet:#0f172a;--z-inet-s:#334155;--z-hq:#06241f;--z-hq-s:#0f766e;--z-br:#15132e;--z-br-s:#5b21b6;--zt:#f1f5f9;--zs:#94a3b8;
+  --halo:#1e293b;--halo-s:#334155;--lbl:#f1f5f9;--lbl2:#cbd5e1;--lblh:#0b1120;--copper:#475569;--icd:#0b1120;
+  --router:#60a5fa;--l3:#2dd4bf;--switch:#a78bfa;--server:#94a3b8;--pc:#cbd5e1;--laptop:#94a3b8;--phone:#fbbf24;--cam:#f87171;--ap:#22d3ee;
+  --wan:#60a5fa;--serial:#f87171;--trunk:#a78bfa;--wireless:#22d3ee;--gre:#fb923c;--gre2:#facc15;--sel:#fb923c;--sel-bg:#431407;
+  --pre:#020617;--pre-ink:#d1e7ff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+body{display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;font-size:12.5px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 11px;cursor:pointer}
+button:hover{background:var(--hover)}
+button:disabled{opacity:.45;cursor:default}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.primary:hover{filter:brightness(1.1)}
+header{display:flex;align-items:center;gap:12px;padding:8px 14px;background:var(--hdr);color:var(--hdr-ink);flex:none}
+header button{white-space:nowrap;background:var(--hdr2);border-color:var(--hdr-line);color:var(--hdr-ink)}
+header button:hover{background:var(--hdr-line)}
+header h1{font-size:15px;margin:0;font-weight:650}
+header .sub{font-size:11.5px;color:#94a3b8;margin-top:1px}
+.ib{width:36px;height:34px;padding:0;font-size:16px;display:grid;place-items:center}
+.tools{margin-left:auto;display:flex;gap:8px;align-items:center}
+.menu{position:relative}
+.menu .dd{position:absolute;right:0;top:calc(100% + 6px);background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px var(--shadow);padding:6px;display:none;min-width:210px;z-index:30}
+.menu.open .dd{display:block}
+.menu .dd button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);padding:8px 10px}
+.menu .dd button:hover{background:var(--hover)}
+#body{flex:1;display:flex;min-height:0;position:relative}
+#side{width:300px;flex:none;background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;transition:margin .2s}
+.nosb #side{margin-left:-301px}
+#side .sec{padding:12px 12px 0}
+#side .h{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin-bottom:7px}
+.jump{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.jump button{text-align:left;padding:7px 9px;display:flex;align-items:center;gap:6px}
+.jump button .k{margin-left:auto;font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 5px}
+.jump button.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.jump .dot{width:9px;height:9px;border-radius:50%;flex:none}
+#q{width:100%;background:var(--surface2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:8px 10px;font-size:13px}
+#q:focus{outline:2px solid var(--accent);outline-offset:-1px}
+#tree{flex:1;overflow:auto;padding:10px 6px 12px;margin-top:6px}
+#tree details{margin:0 0 2px}
+#tree summary{list-style:none;cursor:pointer;padding:6px 8px;border-radius:7px;font-size:13px;font-weight:650;display:flex;align-items:center;gap:6px;user-select:none}
+#tree summary::-webkit-details-marker{display:none}
+#tree summary:before{content:'▸';font-size:10px;color:var(--muted);width:10px;transition:transform .15s}
+#tree details[open]>summary:before{transform:rotate(90deg)}
+#tree summary:hover{background:var(--hover)}
+#tree summary .cnt{margin-left:auto;font-size:11px;font-weight:600;color:var(--muted);background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:0 7px}
+#tree details details{margin-left:12px}
+#tree details details summary{font-weight:600;font-size:12.5px;color:var(--ink2)}
+.row{display:flex;align-items:center;gap:7px;padding:4px 8px 4px 26px;border-radius:7px;cursor:pointer;font-size:12.5px}
+#tree details details .row{padding-left:30px}
+.row:hover{background:var(--hover)}
+.row.on{background:var(--accent);color:#fff}
+.row.on .hint{color:#dbeafe}
+.row svg{width:17px;height:17px;flex:none}
+.row .nm{font-weight:550;white-space:nowrap}
+.row .hint{margin-left:auto;font-size:11px;color:var(--muted);font-family:ui-monospace,Menlo,monospace;white-space:nowrap}
+.row.hidden,details.hidden{display:none}
+#sfoot{border-top:1px solid var(--line);padding:9px 12px;font-size:11.5px;color:var(--muted);line-height:1.5}
+#sfoot b{color:var(--ink)}
+#stage{flex:1;position:relative;min-width:0;overflow:hidden}
+svg#map{width:100%;height:100%;display:block;cursor:grab;user-select:none;touch-action:none;background:var(--bg)}
+svg#map.dragging{cursor:grabbing}
+.zone{stroke-width:1.5}
+.zone.inet{fill:var(--z-inet);stroke:var(--z-inet-s);stroke-dasharray:6 5}
+.zone.hq{fill:var(--z-hq);stroke:var(--z-hq-s)}
+.zone.br{fill:var(--z-br);stroke:var(--z-br-s)}
+.zt{font-weight:750;font-size:22px;fill:var(--zt)}
+.zs{font-size:13px;fill:var(--zs)}
+.lk{stroke-linecap:round;transition:opacity .15s}
+.lk.copper{stroke:var(--copper);stroke-width:1.3}
+.lk.wan{stroke:var(--wan);stroke-width:2.6}
+.lk.trunk{stroke:var(--trunk);stroke-width:2.4}
+.lk.serial{stroke:var(--serial);stroke-width:2.6;stroke-dasharray:9 5}
+.lk.wireless{stroke:var(--wireless);stroke-width:1.3;stroke-dasharray:2 4}
+.gre{fill:none;stroke:var(--gre);stroke-width:3;stroke-dasharray:10 6;opacity:.9}
+.gre.bk{stroke:var(--gre2);stroke-width:2.2;stroke-dasharray:3 6}
+.hide-gre #gre{display:none}
+.node{cursor:pointer;transition:opacity .15s}
+.node .halo{fill:var(--halo);stroke:var(--halo-s);stroke-width:1}
+.node:hover .halo{stroke:var(--accent);stroke-width:2.5}
+.node.sel .halo{stroke:var(--sel);stroke-width:4;fill:var(--sel-bg)}
+.d{fill:var(--icd)}.ds{stroke:var(--icd)}
+.c-router{color:var(--router)}.c-l3{color:var(--l3)}.c-switch{color:var(--switch)}.c-server{color:var(--server)}.c-pc{color:var(--pc)}.c-laptop{color:var(--laptop)}.c-phone{color:var(--phone)}.c-cam{color:var(--cam)}.c-ap{color:var(--ap)}
+.lbl{font-size:13px;font-weight:650;fill:var(--lbl);text-anchor:middle;paint-order:stroke;stroke:var(--lblh);stroke-width:4px;stroke-linejoin:round}
+.lbl.s{font-size:10px;font-weight:550;fill:var(--lbl2);stroke-width:3px}
+.z-far .lbl.s{display:none}
+.z-xfar .lbl{display:none}
+.focus .node{opacity:.2}.focus .node.sel,.focus .node.nb{opacity:1}
+.focus .lk{opacity:.07}.focus .lk.hl{opacity:1}
+.focus .lk.copper.hl{stroke:var(--sel);stroke-width:2.4}
+.mapbar{position:absolute;left:12px;top:12px;display:flex;gap:6px;align-items:center;z-index:2}
+.mapbar button{height:34px;min-width:34px;padding:0 10px;box-shadow:0 1px 3px var(--shadow)}
+.mapbar .sep{width:1px;height:22px;background:var(--line);margin:0 2px}
+.mapbar button.on{border-color:var(--gre);color:var(--gre)}
+#crumb{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--surface);border:1px solid var(--line);color:var(--ink2);font-size:12px;padding:6px 12px;border-radius:999px;box-shadow:0 1px 3px var(--shadow);pointer-events:none;white-space:nowrap}
+.panel-open #crumb{display:none}
+@media (max-width:1400px){.panel-open #mini{display:none}}
+#legend{position:absolute;left:12px;bottom:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 11px;font-size:11.5px;display:grid;grid-template-columns:repeat(2,auto);gap:4px 16px;box-shadow:0 2px 8px var(--shadow);cursor:pointer;max-width:330px}
+#legend .tg{grid-column:1/-1;font-weight:700;color:var(--ink);font-size:10.5px;text-transform:uppercase;letter-spacing:.07em}
+#legend.mini .it{display:none}#legend.mini{display:block}
+#legend .it{display:flex;align-items:center;gap:7px;color:var(--ink2)}
+#legend svg{width:19px;height:19px}
+#legend .ln{width:24px;height:0;border-top:3px solid}
+#legend .ln.dash{border-top-style:dashed}
+#mini{position:absolute;right:12px;bottom:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 8px var(--shadow);padding:6px;transition:right .2s}
+#mini svg{display:block;width:230px;cursor:crosshair}
+#miniView{fill:var(--accent);fill-opacity:.14;stroke:var(--accent);stroke-width:16}
+.panel-open #mini{right:532px}
+#tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:7px 10px;font-size:12px;box-shadow:0 6px 20px var(--shadow);display:none;max-width:300px;z-index:5;line-height:1.4}
+#tip b{display:block;font-size:13px}
+#tip span{color:var(--muted)}
+aside#panel{position:absolute;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--surface);border-left:1px solid var(--line);box-shadow:-8px 0 30px var(--shadow);transform:translateX(105%);transition:transform .2s ease;display:flex;flex-direction:column;z-index:6}
+aside#panel.open{transform:none}
+.ph{padding:14px 16px 10px;display:flex;gap:12px;align-items:flex-start}
+.ph .ic{width:46px;height:46px;flex:none;border-radius:12px;background:var(--surface2);border:1px solid var(--line);display:grid;place-items:center}
+.ph .ic svg{width:32px;height:32px}
+.kicker{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.ph h2{margin:2px 0 2px;font-size:19px}
+.ph .role{font-size:12.5px;color:var(--ink2)}
+.ph .acts{margin-left:auto;display:flex;gap:6px;flex:none}
+.ph .acts button{height:32px;padding:0 10px}
+.tabs{display:flex;gap:4px;padding:0 16px;border-bottom:1px solid var(--line);align-items:flex-end}
+.tabs .t{border:0;background:none;border-bottom:2px solid transparent;border-radius:0;padding:9px 10px;color:var(--muted);font-weight:600}
+.tabs .t.on{color:var(--ink);border-bottom-color:var(--accent)}
+.tabs .sp{flex:1}
+.tabs #bCopy{margin-bottom:6px;background:var(--accent);border-color:var(--accent);color:#fff}
+.tabs #bCopy.ok{background:#16a34a;border-color:#16a34a}
+.pb{overflow:auto;padding:14px 16px 24px;flex:1}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px;margin:0}
+.facts dt{color:var(--muted)}.facts dd{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
+table.cab{width:100%;border-collapse:collapse;font-size:12.5px}
+table.cab th{text-align:left;color:var(--muted);font-weight:600;border-bottom:1px solid var(--line);padding:6px}
+table.cab td{border-bottom:1px solid var(--line);padding:6px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+table.cab a{color:var(--accent);cursor:pointer;text-decoration:none;font-weight:650}
+table.cab a:hover{text-decoration:underline}
+pre.cfg{background:var(--pre);color:var(--pre-ink);border-radius:10px;padding:14px;font-size:12px;line-height:1.5;overflow:auto;margin:0;white-space:pre;border:1px solid var(--line)}
+pre.cfg .c{color:#7dd3fc}
+.nav2{display:flex;gap:6px;margin-top:14px}
+.nav2 button{flex:1}
+.modal{position:fixed;inset:0;background:rgba(2,6,23,.6);display:none;align-items:center;justify-content:center;z-index:40;padding:20px}
+.modal.open{display:flex}
+.modal .box{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;max-width:920px;width:100%;max-height:90vh;overflow:auto;padding:22px 26px;font-size:14px;line-height:1.55}
+.modal h2{margin:0 0 6px}.modal h3{margin:20px 0 6px;font-size:15px}
+.modal table{border-collapse:collapse;width:100%;font-size:12.5px}
+.modal td,.modal th{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.modal th{background:var(--surface2)}
+.modal code{background:var(--hover);padding:1px 5px;border-radius:4px;font-size:12.5px}
+.modal li{margin:3px 0}
+.pass{color:#16a34a;font-weight:650}.fail{color:#dc2626;font-weight:650}
+.new{display:inline-block;background:#16a34a;color:#fff;font-size:10px;font-weight:700;border-radius:4px;padding:1px 5px;margin-right:4px;vertical-align:1px}
+kbd{font-family:ui-monospace,Menlo,monospace;font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--surface2)}
+@media (max-width:1180px){header .sub{display:none}}
+@media (max-width:900px){#side{position:absolute;z-index:8;top:0;bottom:0;box-shadow:8px 0 30px var(--shadow)}#legend,#bKeys,header .sub{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <button id="bSide" class="ib" title="Device list (L)">☰</button>
+  <div>
+    <h1>5-Site Enterprise Network · Packet Tracer Lab</h1>
+    <div class="sub">3 ISPs · 5 sites · dual GRE + multi-area OSPF · HSRP · EtherChannel · IP SLA failover · NAT · VoIP · IoT CCTV · ACLs</div>
+  </div>
+  <div class="tools">
+    <button id="bKeys" title="Keyboard shortcuts (?)">⌨ Shortcuts</button>
+    <button id="bGuide" class="primary">Build guide &amp; tests</button>
+    <div class="menu" id="mExport"><button id="bExport">Export ▾</button>
+      <div class="dd"><button id="bAll">All configs (.txt)</button><button id="bCsv">Cabling sheet (.csv)</button></div></div>
+    <button id="bTheme" class="ib" title="Dark / light mode (D)">☾</button>
+  </div>
+</header>
+<div id="body">
+  <nav id="side">
+    <div class="sec"><div class="h">Jump to</div><div class="jump" id="jump"></div></div>
+    <div class="sec"><input id="q" type="search" placeholder="Search name, IP, role…   ( / )" autocomplete="off"></div>
+    <div id="tree"></div>
+    <div id="sfoot"></div>
+  </nav>
+  <main id="stage">
+    <svg id="map" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <symbol id="i-router" viewBox="0 0 40 40"><ellipse cx="20" cy="23" rx="17" ry="10" fill="currentColor" opacity=".7"/><ellipse cx="20" cy="18" rx="17" ry="10" fill="currentColor"/><path class="ds" d="M8.5 18h8m-3-3 3 3-3 3M31.5 18h-8m3-3-3 3 3 3" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+        <symbol id="i-l3" viewBox="0 0 40 40"><rect x="3" y="8" width="34" height="25" rx="3.5" fill="currentColor"/><path class="ds" d="M9 14h15m-3-3 3 3-3 3M31 19H16m3-3-3 3 3 3" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text class="d" x="20" y="30.5" font-size="7.5" font-weight="800" text-anchor="middle" font-family="system-ui">L3</text></symbol>
+        <symbol id="i-switch" viewBox="0 0 40 40"><rect x="3" y="11" width="34" height="18" rx="3" fill="currentColor"/><path class="ds" d="M9 17h16m-3-3 3 3-3 3M31 23H15m3-3-3 3 3 3" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+        <symbol id="i-server" viewBox="0 0 40 40"><rect x="11" y="3" width="18" height="34" rx="2.5" fill="currentColor"/><path class="ds" d="M14.5 10h11M14.5 16h11M14.5 22h11" stroke-width="1.7" stroke-linecap="round"/><circle class="d" cx="20" cy="31" r="1.9"/></symbol>
+        <symbol id="i-pc" viewBox="0 0 40 40"><rect x="5" y="6" width="30" height="21" rx="2.5" fill="currentColor"/><rect class="d" x="8" y="9" width="24" height="15" rx="1" opacity=".85"/><rect x="17" y="27" width="6" height="5" fill="currentColor"/><rect x="11" y="32" width="18" height="3" rx="1.5" fill="currentColor"/></symbol>
+        <symbol id="i-laptop" viewBox="0 0 40 40"><rect x="8" y="8" width="24" height="17" rx="2" fill="currentColor"/><rect class="d" x="10.5" y="10.5" width="19" height="12" opacity=".85"/><path d="M4 27h32l-3 5H7z" fill="currentColor"/></symbol>
+        <symbol id="i-phone" viewBox="0 0 40 40"><rect x="9" y="4" width="22" height="32" rx="3" fill="currentColor"/><rect class="d" x="12" y="7" width="16" height="8" rx="1" opacity=".85"/><g class="d"><circle cx="15" cy="20" r="1.4"/><circle cx="20" cy="20" r="1.4"/><circle cx="25" cy="20" r="1.4"/><circle cx="15" cy="25" r="1.4"/><circle cx="20" cy="25" r="1.4"/><circle cx="25" cy="25" r="1.4"/><circle cx="15" cy="30" r="1.4"/><circle cx="20" cy="30" r="1.4"/><circle cx="25" cy="30" r="1.4"/></g></symbol>
+        <symbol id="i-cam" viewBox="0 0 40 40"><rect x="4" y="12" width="23" height="16" rx="3" fill="currentColor"/><circle class="d" cx="15.5" cy="20" r="5.2"/><circle cx="15.5" cy="20" r="2.5" fill="currentColor"/><path d="M27 17l9-4.5v15L27 23z" fill="currentColor"/></symbol>
+        <symbol id="i-ap" viewBox="0 0 40 40"><rect x="7" y="27" width="26" height="8" rx="3" fill="currentColor"/><path d="M13.5 20.5a9 9 0 0 1 13 0M9.5 16a15 15 0 0 1 21 0M5.5 11.5a21 21 0 0 1 29 0" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="20" cy="24" r="2.2" fill="currentColor"/></symbol>
+      </defs>
+      <g id="vp"></g>
+    </svg>
+    <div class="mapbar">
+      <button id="zIn" title="Zoom in (+)">+</button><button id="zOut" title="Zoom out (−)">−</button><button id="zFit" title="Fit everything (F)">Fit</button>
+      <span class="sep"></span><button id="tGre" class="on" title="Show / hide GRE tunnels (T)">Tunnels</button>
+    </div>
+    <div id="crumb">Overview</div>
+    <div id="legend"></div>
+    <div id="mini"><svg id="miniSvg"><use href="#vp"/><rect id="miniView"/></svg></div>
+    <div id="tip"></div>
+    <aside id="panel"></aside>
+  </main>
+</div>
+<div class="modal" id="guide"><div class="box" id="guideBox"></div></div>
+
+<script>
+/* ================================================================
+   DATA MODEL
+   ================================================================ */
+const PW='Cisco123!',DOM='netlab.local',NTP='10.1.50.14',CME='10.1.20.5',NVR='10.1.50.20',DNS='10.1.50.10',ADMIN='10.1.99.50',OSPFKEY='OspfKey2026';
+const VNAME={10:'STAFF',11:'FINANCE',20:'VOICE',30:'CCTV',40:'WIFI-CORP',50:'SERVERS',60:'GUEST',99:'MGMT',999:'BLACKHOLE'};
+const TYPE_LABEL={router:'Router',l3:'Multilayer switch',switch:'Access switch',server:'Server',pc:'PC',laptop:'Laptop',phone:'IP phone',cam:'IP camera',ap:'Access point'};
+const HQ_SERVERS=[{k:'DNS',ip:'10.1.50.10',svc:'DNS'},{k:'WEB',ip:'10.1.50.11',svc:'HTTP / HTTPS'},{k:'MAIL',ip:'10.1.50.12',svc:'EMAIL'},{k:'SYSLOG',ip:'10.1.50.14',svc:'SYSLOG + NTP'},{k:'FIN',ip:'10.1.50.15',svc:'HTTP (finance app)'},{k:'NVR',ip:'10.1.50.20',svc:'IoT registration (cameras)'}];
+const brFloors=()=>[{f:'F1',label:'Floor 1',staff:10,fin:2,phones:5,cams:2,apCorp:1,apGuest:1},{f:'F2',label:'Floor 2',staff:12,phones:5,cams:1,apCorp:1}];
+const SITES=[
+  {n:2,code:'BRA',name:'Branch-A',isp:'ISP1',ispPort:'GigabitEthernet0/1',wan:'200.1.1.6',gw:'200.1.1.5',floors:brFloors()},
+  {n:1,code:'HQ',name:'Headquarters',hq:true,floors:[
+    {f:'F1',label:'Floor 1',staff:12,phones:6,cams:2,apCorp:1,apGuest:1},
+    {f:'F2',label:'Floor 2',staff:10,fin:4,phones:6,cams:2,apCorp:1},
+    {f:'F3',label:'Floor 3',staff:12,phones:6,cams:2,apCorp:1},
+    {f:'DC',label:'Data centre',servers:1,admin:1,cams:2}]},
+  {n:3,code:'BRB',name:'Branch-B',isp:'ISP2',ispPort:'GigabitEthernet0/1',wan:'200.2.2.6',gw:'200.2.2.5',floors:brFloors()},
+  {n:4,code:'BRC',name:'Branch-C',isp:'ISP3',ispPort:'GigabitEthernet0/0',wan:'200.3.3.2',gw:'200.3.3.1',floors:[{f:'F1',label:'Floor 1',staff:12,fin:2,phones:5,cams:2,apCorp:1,apGuest:1}]},
+  {n:5,code:'WH',name:'Warehouse',isp:'ISP3',ispPort:'GigabitEthernet0/1',wan:'200.3.3.6',gw:'200.3.3.5',floors:[{f:'F1',label:'Office floor',staff:6,phones:3,apCorp:1,apGuest:1},{f:'YARD',label:'Yard',cams:12,apCorp:1}]}
+];
+const BRANCHES=SITES.filter(s=>!s.hq);
+const siteOf=c=>SITES.find(s=>s.code===c);
+const GROUPS={staff:{desc:'STAFF-PC',vlan:10,sec:2},fin:{desc:'FINANCE-PC',vlan:11,sec:2},phone:{desc:'IP-PHONE',vlan:10,voice:20},cam:{desc:'IP-CAMERA',vlan:30,sec:1},apcorp:{desc:'AP-CORP-WIFI',vlan:40},apguest:{desc:'AP-GUEST-WIFI',vlan:60},server:{desc:'SERVER',vlan:50,sec:1},admin:{desc:'IT-ADMIN-PC',vlan:99,sec:1}};
+const WIFI={corp:{ssid:'CORP-WIFI',key:'CorpWifi2026',vlan:40},guest:{ssid:'GUEST-WIFI',key:'GuestWifi2026',vlan:60}};
+
+const nodes=[],links=[],byId={},TUNNELS=[];
+const WORLD={w:0,h:0},ZONES={};
+const addNode=o=>{nodes.push(o);byId[o.id]=o;return o;};
+const link=(a,ap,b,bp,cable,kind)=>links.push({a,ap,b,bp,cable,kind});
+const pad=n=>String(n).padStart(2,'0');
+const short=p=>p.replace('GigabitEthernet','Gi').replace('FastEthernet','Fa').replace('Serial','Se');
+
+/* ================================================================
+   BUILD TOPOLOGY + LAYOUT
+   ================================================================ */
+function build(){
+  const SWW=300,COLW=66,ROWH=70,COLS=4,GAP=80,Y0=470,BOXH=860;
+  let x=60;
+  SITES.forEach(s=>{const w=s.floors.length*SWW+40;s.box={x,y:Y0,w,h:BOXH};s.cx=x+w/2;x+=w+GAP;ZONES[s.code]=s.box;});
+  WORLD.w=x-GAP+60;WORLD.h=Y0+BOXH+50;ZONES.INET={x:30,y:20,w:WORLD.w-60,h:400};
+  const mid=WORLD.w/2;
+  addNode({id:'INET-SRV',type:'server',model:'Server-PT',site:'Internet',role:'Public DNS + web server (stands in for "the internet")',x:mid,y:85,big:1});
+  addNode({id:'INET-R',type:'router',model:'Cisco 2911 + 2× HWIC-2T',site:'Internet',role:'Internet core · eBGP AS 65000',x:mid,y:205});
+  const ispX={ISP1:(siteOf('BRA').cx+siteOf('HQ').cx)/2,ISP2:(siteOf('HQ').cx+siteOf('BRB').cx)/2,ISP3:(siteOf('BRC').cx+siteOf('WH').cx)/2};
+  addNode({id:'ISP1',type:'router',model:'Cisco 2911 + HWIC-2T',site:'Internet',role:'Service provider 1 · AS 100',x:ispX.ISP1,y:345});
+  addNode({id:'ISP2',type:'router',model:'Cisco 2911 + 2× HWIC-2T',site:'Internet',role:'Service provider 2 · AS 200',x:ispX.ISP2,y:345});
+  addNode({id:'ISP3',type:'router',model:'Cisco 2911 + HWIC-2T',site:'Internet',role:'Service provider 3 · AS 300',x:ispX.ISP3,y:345});
+  link('INET-R','GigabitEthernet0/0','INET-SRV','FastEthernet0','Copper Cross-Over','copper');
+  link('INET-R','Serial0/0/0','ISP1','Serial0/0/0','Serial DCE (click INET-R first)','serial');
+  link('INET-R','Serial0/0/1','ISP2','Serial0/0/0','Serial DCE (click INET-R first)','serial');
+  link('INET-R','Serial0/1/0','ISP3','Serial0/0/0','Serial DCE (click INET-R first)','serial');
+  link('ISP1','Serial0/0/1','ISP2','Serial0/0/1','Serial DCE (click ISP1 first)','serial');
+  link('ISP2','Serial0/1/0','ISP3','Serial0/0/1','Serial DCE (click ISP2 first)','serial');
+
+  SITES.forEach(s=>{
+    const N=s.n,c=s.code,Y=s.box.y,edge=`${c}-EDGE`;
+    addNode({id:edge,type:'router',model:'Cisco 2911',site:c,section:'core',role:s.hq?'Edge · NAT · dual ISP with IP SLA · GRE hub · OSPF area 0':`Edge · NAT · dual GRE to HQ · OSPF ABR (area 0 / ${N})`,x:s.cx,y:Y+95});
+    if(s.hq){
+      addNode({id:'HQ-CORE-1',type:'l3',model:'Cisco 3560-24PS',site:c,section:'core',role:'Core · HSRP active · STP root · DHCP (first half)',x:s.cx-190,y:Y+220});
+      addNode({id:'HQ-CORE-2',type:'l3',model:'Cisco 3560-24PS',site:c,section:'core',role:'Core · HSRP standby · STP backup root · DHCP (second half)',x:s.cx+190,y:Y+220});
+      addNode({id:'HQ-CME',type:'router',model:'Cisco 2811',site:c,section:'core',role:'Call manager (CME) for every phone at every site',x:s.cx+440,y:Y+220});
+      link('ISP1','GigabitEthernet0/0',edge,'GigabitEthernet0/0','Copper Cross-Over','wan');
+      link('ISP2','GigabitEthernet0/0',edge,'GigabitEthernet0/1','Copper Cross-Over','wan');
+      link(edge,'GigabitEthernet0/2','HQ-CORE-1','FastEthernet0/24','Copper Straight-Through','copper');
+      link('HQ-CORE-1','GigabitEthernet0/1','HQ-CORE-2','GigabitEthernet0/1','Copper Cross-Over','trunk');
+      link('HQ-CORE-1','GigabitEthernet0/2','HQ-CORE-2','GigabitEthernet0/2','Copper Cross-Over','trunk');
+      link('HQ-CORE-2','FastEthernet0/10','HQ-CME','FastEthernet0/0','Copper Straight-Through','copper');
+    }else{
+      addNode({id:`${c}-DSW`,type:'l3',model:'Cisco 3560-24PS',site:c,section:'core',role:'Distribution · inter-VLAN routing · DHCP · ACLs',x:s.cx,y:Y+220});
+      link(s.isp,s.ispPort,edge,'GigabitEthernet0/0','Copper Cross-Over','wan');
+      link(edge,'GigabitEthernet0/1',`${c}-DSW`,'FastEthernet0/24','Copper Straight-Through','copper');
+      TUNNELS.push({br:edge,n:N,code:c});
+    }
+    s.floors.forEach((f,i)=>{
+      const swx=s.box.x+20+i*SWW+SWW/2,swy=Y+350;
+      const sw=addNode({id:`${c}-${f.f}-SW`,type:'switch',model:'Cisco 3560-24PS (PoE)',site:c,section:f.f,role:`Access switch · ${f.label}`,x:swx,y:swy,ports:[],mgmt:`10.${N}.99.${11+i}`});
+      if(s.hq){link('HQ-CORE-1',`FastEthernet0/${i+1}`,sw.id,'GigabitEthernet0/1','Copper Cross-Over','trunk');link('HQ-CORE-2',`FastEthernet0/${i+1}`,sw.id,'GigabitEthernet0/2','Copper Cross-Over','trunk');}
+      else link(`${c}-DSW`,`FastEthernet0/${i+1}`,sw.id,'GigabitEthernet0/1','Copper Cross-Over','trunk');
+      const devs=[],rep=(n,fn)=>{for(let k=1;k<=(n||0);k++)devs.push(fn(k));};
+      rep(f.staff,k=>({sh:`PC${pad(k)}`,type:'pc',g:'staff',kind:'pc',ifc:'FastEthernet0',model:'PC-PT'}));
+      rep(f.fin,k=>({sh:`FIN${pad(k)}`,type:'pc',g:'fin',kind:'fin',ifc:'FastEthernet0',model:'PC-PT'}));
+      rep(f.phones,k=>({sh:`PH${pad(k)}`,type:'phone',g:'phone',kind:'phone',ifc:'Switch',model:'IP Phone 7960'}));
+      rep(f.cams,k=>({sh:`CAM${pad(k)}`,type:'cam',g:'cam',kind:'cam',ifc:'FastEthernet0',model:'Webcam (IoT)'}));
+      if(f.apCorp)devs.push({sh:'AP-CORP',type:'ap',g:'apcorp',kind:'ap',wifi:'corp',ifc:'Port 0',model:'AccessPoint-PT'});
+      if(f.apGuest)devs.push({sh:'AP-GUEST',type:'ap',g:'apguest',kind:'ap',wifi:'guest',ifc:'Port 0',model:'AccessPoint-PT'});
+      if(f.servers)HQ_SERVERS.forEach(sv=>devs.push({sh:sv.k,type:'server',g:'server',kind:'server',srv:sv,ifc:'FastEthernet0',model:'Server-PT',idOverride:`HQ-SRV-${sv.k}`}));
+      if(f.admin)devs.push({sh:'IT-ADMIN',type:'pc',g:'admin',kind:'admin',ifc:'FastEthernet0',model:'PC-PT',idOverride:'HQ-IT-ADMIN'});
+      if(f.apCorp)devs.push({sh:'LT-CORP',type:'laptop',kind:'laptop',wifi:'corp',model:'Laptop-PT + WPC300N'});
+      if(f.apGuest)devs.push({sh:'LT-GUEST',type:'laptop',kind:'laptop',wifi:'guest',model:'Laptop-PT + WPC300N'});
+      let port=0;const x0=swx-(COLS-1)*COLW/2;
+      devs.forEach((d,j)=>{
+        const id=d.idOverride||`${c}-${f.f}-${d.sh}`;
+        const n=addNode({id,sh:d.sh,type:d.type,model:d.model,site:c,section:f.f,role:roleFor(d,f),x:x0+(j%COLS)*COLW,y:Y+450+Math.floor(j/COLS)*ROWH,meta:{...d,n:N,sw:sw.id,floor:f.label,ch:[1,6,11,1][i]}});
+        if(d.g){port++;n.meta.port=`FastEthernet0/${port}`;sw.ports.push({num:port,g:d.g,dev:id});link(sw.id,`FastEthernet0/${port}`,id,d.ifc,'Copper Straight-Through','copper');}
+        else{const ap=`${c}-${f.f}-AP-${d.wifi==='corp'?'CORP':'GUEST'}`;n.meta.ap=ap;link(id,'Wireless0',ap,'Port 1 (radio)','Wireless (no cable)','wireless');}
+      });
+    });
+  });
+  nodes.forEach(n=>{n.config=configFor(n);n.facts=factsFor(n);n.search=(n.id+' '+n.role+' '+n.model+' '+n.facts.map(f=>f[1]).join(' ')).toLowerCase();});
+}
+function roleFor(d,f){
+  return {pc:`Staff PC · VLAN 10 · ${f.label}`,fin:`Finance PC · VLAN 11 · ${f.label}`,phone:`IP phone · voice VLAN 20 · ${f.label}`,cam:`CCTV camera · VLAN 30 · ${f.label}`,
+    ap:d.wifi==='corp'?`Staff Wi-Fi · VLAN 40 · ${f.label}`:`Guest Wi-Fi · VLAN 60 · ${f.label}`,laptop:d.wifi==='corp'?`Staff laptop on CORP-WIFI · ${f.label}`:`Guest laptop on GUEST-WIFI · ${f.label}`,
+    server:d.srv?`${d.srv.svc} server · VLAN 50`:'',admin:'IT admin PC · VLAN 99 MGMT · the only host allowed to SSH'}[d.kind];
+}
+
+/* ================================================================
+   CONFIG GENERATORS
+   ================================================================ */
+const J=a=>a.flat(Infinity).filter(x=>x!==null&&x!==undefined&&x!==false).join('\n');
+function hdr(h){return ['enable','configure terminal',`hostname ${h}`,'no ip domain-lookup',`ip domain-name ${DOM}`,`enable secret ${PW}`,'service password-encryption',`username admin privilege 15 secret ${PW}`,`banner motd # ${h} - authorised access only #`,'line console 0',' logging synchronous',' exec-timeout 15 0',' exit'];}
+function mgmt(){return ['!','!--- SSH: only IT-ADMIN (10.1.99.50) may log in ---','crypto key generate rsa general-keys modulus 1024','ip ssh version 2','access-list 10 permit host '+ADMIN,'line vty 0 4',' access-class 10 in',' login local',' transport input ssh',' exit','!--- Logging + time ---',`logging host ${NTP}`,`ntp server ${NTP}`];}
+const ftr=()=>['end','write memory'];
+function vlans(hq){const v=hq?[10,11,20,30,40,50,60,99,999]:[10,11,20,30,40,60,99,999];return ['!','!--- VLANs ---','vtp mode transparent',...v.flatMap(id=>[`vlan ${id}`,` name ${VNAME[id]}`]),' exit'];}
+function unused(used,maxFa,gis){
+  const out=[],free=[];for(let p=1;p<=maxFa;p++)if(!used.has(p))free.push(p);
+  const runs=[];free.forEach(p=>{const l=runs[runs.length-1];if(l&&l[1]===p-1)l[1]=p;else runs.push([p,p]);});
+  if(runs.length||gis.length)out.push('!','!--- Unused ports: shut down, parked in blackhole VLAN ---');
+  runs.forEach(([a,b])=>out.push(a===b?`interface FastEthernet0/${a}`:`interface range FastEthernet0/${a} - ${b}`,' description UNUSED',' switchport mode access',' switchport access vlan 999',' shutdown',' exit'));
+  gis.forEach(g=>out.push(`interface GigabitEthernet0/${g}`,' description UNUSED',' shutdown',' exit'));
+  return out;
+}
+function trunk(ifc,desc,allowed,extra){return [ifc,` description ${desc}`,' switchport trunk encapsulation dot1q',' switchport mode trunk',' switchport trunk native vlan 999',allowed?` switchport trunk allowed vlan ${allowed}`:null,...(extra||[]),' exit'];}
+
+function accessCfg(n){
+  const s=siteOf(n.site),N=s.n,hq=!!s.hq;
+  const allowed=hq?'10,11,20,30,40,50,60,99':'10,11,20,30,40,60,99';
+  const L=[hdr(n.id),vlans(hq),'spanning-tree mode rapid-pvst',
+    '!','!--- DHCP snooping: only the uplinks may answer DHCP (stops rogue DHCP servers) ---','ip dhcp snooping','ip dhcp snooping vlan 10,11,20,30,40,60','no ip dhcp snooping information option',
+    '!','!--- Uplink trunk(s) ---'];
+  const up=[' switchport nonegotiate',' ip dhcp snooping trust'];
+  if(hq){L.push(trunk('interface GigabitEthernet0/1','UPLINK-TO-HQ-CORE-1',allowed,up));L.push(trunk('interface GigabitEthernet0/2','UPLINK-TO-HQ-CORE-2',allowed,up));}
+  else L.push(trunk('interface GigabitEthernet0/1',`UPLINK-TO-${s.code}-DSW`,allowed,up));
+  const runs=[];n.ports.forEach(p=>{const l=runs[runs.length-1];if(l&&l.g===p.g&&l.b===p.num-1)l.b=p.num;else runs.push({g:p.g,a:p.num,b:p.num});});
+  L.push('!','!--- Access ports ---');
+  runs.forEach(r=>{const G=GROUPS[r.g];
+    L.push(r.a===r.b?`interface FastEthernet0/${r.a}`:`interface range FastEthernet0/${r.a} - ${r.b}`,` description ${G.desc}`,' switchport mode access',` switchport access vlan ${G.vlan}`);
+    if(G.voice)L.push(` switchport voice vlan ${G.voice}`);
+    L.push(' spanning-tree portfast',' spanning-tree bpduguard enable');
+    if(G.sec)L.push(' switchport port-security',` switchport port-security maximum ${G.sec}`,' switchport port-security violation restrict',' switchport port-security mac-address sticky');
+    L.push(' no shutdown',' exit');});
+  L.push(unused(new Set(n.ports.map(p=>p.num)),24,hq?[]:[2]));
+  L.push('!','!--- Management ---','interface Vlan1',' shutdown',' exit','interface Vlan99',' description MGMT',` ip address ${n.mgmt} 255.255.255.0`,' no shutdown',' exit',`ip default-gateway 10.${N}.99.1`);
+  L.push(mgmt(),ftr());return J(L);
+}
+function aclDefs(hq){return ['!','!=== ACLs ===',
+ '!--- Staff + corp Wi-Fi: no telnet, no finance VLAN, no management VLAN ---',
+ 'ip access-list extended STAFF-IN',' permit udp any any eq 67',' deny tcp any any eq 23',' deny ip any 10.0.11.0 0.255.0.255',' deny ip any 10.0.99.0 0.255.0.255',' permit ip any any',' exit',
+ '!--- Finance: no telnet, no management VLAN ---',
+ 'ip access-list extended FINANCE-IN',' permit udp any any eq 67',' deny tcp any any eq 23',' deny ip any 10.0.99.0 0.255.0.255',' permit ip any any',' exit',
+ '!--- Voice: only the call manager and other voice VLANs ---',
+ 'ip access-list extended VOICE-IN',' permit udp any any eq 67',' permit udp any host 224.0.0.2 eq 1985',` permit ip any host ${CME}`,' permit ip any 10.0.20.0 0.255.0.255',' deny ip any any',' exit',
+ '!--- CCTV: cameras may only talk to the NVR ---',
+ 'ip access-list extended CCTV-IN',' permit udp any any eq 67',' permit udp any host 224.0.0.2 eq 1985',` permit ip any host ${NVR}`,' deny ip any any',' exit',
+ '!--- Guest: internet web + DNS only, nothing internal ---',
+ 'ip access-list extended GUEST-IN',' permit udp any any eq 67',' permit udp any host 224.0.0.2 eq 1985',' deny ip any 10.0.0.0 0.255.255.255',' deny ip any 172.16.0.0 0.15.255.255',' permit udp any any eq 53',' permit tcp any any eq 80',' permit tcp any any eq 443',' permit icmp any any echo',' deny ip any any',' exit',
+ hq?['!--- Servers: only finance VLANs (and IT-ADMIN) reach the finance server ---',
+ 'ip access-list extended SERVERS-OUT',' permit tcp 10.0.11.0 0.255.0.255 host 10.1.50.15 eq 80',' permit icmp 10.0.11.0 0.255.0.255 host 10.1.50.15',` permit ip host ${ADMIN} host 10.1.50.15`,' deny ip any host 10.1.50.15',' permit ip any any',' exit']:null];}
+
+function l3Cfg(n){
+  const s=siteOf(n.site),N=s.n,hq=!!s.hq;
+  const role=n.id==='HQ-CORE-1'?'C1':n.id==='HQ-CORE-2'?'C2':'DSW';
+  const vl=hq?[10,11,20,30,40,50,60,99]:[10,11,20,30,40,60,99];
+  const last=role==='C1'?2:role==='C2'?3:1;
+  const rid=role==='C1'?'1.1.1.11':role==='C2'?'1.1.1.12':`${N}.${N}.${N}.11`;
+  const L=[hdr(n.id),'ip routing',vlans(hq),'spanning-tree mode rapid-pvst',`spanning-tree vlan ${vl.join(',')} root ${role==='C2'?'secondary':'primary'}`];
+  const usedFa=new Set(),usedGi=[];
+  if(hq){
+    L.push('!','!--- EtherChannel (LACP) between the two cores ---');
+    L.push(trunk('interface range GigabitEthernet0/1 - 2',`ETHERCHANNEL-TO-${role==='C1'?'HQ-CORE-2':'HQ-CORE-1'}`,null,[' channel-group 1 mode active',' no shutdown']));
+    L.push(trunk('interface Port-channel1','CORE-1-TO-CORE-2',null));usedGi.push(1,2);
+    L.push('!','!--- Downlinks to floor switches ---');
+    siteOf('HQ').floors.forEach((f,i)=>{usedFa.add(i+1);L.push(trunk(`interface FastEthernet0/${i+1}`,`DOWNLINK-TO-HQ-${f.f}-SW`,null,[' no shutdown']));});
+    if(role==='C1'){usedFa.add(24);L.push('!','!--- Routed uplink to the edge router ---','interface FastEthernet0/24',' description UPLINK-TO-HQ-EDGE',' no switchport',' ip address 10.1.254.2 255.255.255.252',' no shutdown',' exit');}
+    else{usedFa.add(10);L.push('!','!--- Call manager port ---','interface FastEthernet0/10',' description HQ-CME-VOICE',' switchport mode access',' switchport access vlan 20',' spanning-tree portfast',' no shutdown',' exit');}
+  }else{
+    L.push('!','!--- Downlinks to floor switches ---');
+    s.floors.forEach((f,i)=>{usedFa.add(i+1);L.push(trunk(`interface FastEthernet0/${i+1}`,`DOWNLINK-TO-${s.code}-${f.f}-SW`,null,[' no shutdown']));});
+    usedFa.add(24);L.push('!','!--- Routed uplink to the edge router ---','interface FastEthernet0/24',` description UPLINK-TO-${s.code}-EDGE`,' no switchport',` ip address 10.${N}.254.2 255.255.255.252`,' no shutdown',' exit');
+  }
+  L.push(unused(usedFa,24,[1,2].filter(g=>!usedGi.includes(g))));
+  L.push(aclDefs(hq));
+  L.push('!','!=== Gateways (SVIs) ===');
+  const ACL={10:['STAFF-IN','in'],40:['STAFF-IN','in'],11:['FINANCE-IN','in'],20:['VOICE-IN','in'],30:['CCTV-IN','in'],60:['GUEST-IN','in'],50:['SERVERS-OUT','out']};
+  vl.forEach(v=>{
+    L.push(`interface Vlan${v}`,` description ${VNAME[v]}`,` ip address 10.${N}.${v}.${last} 255.255.255.0`);
+    if(hq){L.push(` standby ${v} ip 10.${N}.${v}.1`);if(role==='C1')L.push(` standby ${v} priority 110`,` standby ${v} preempt`);}
+    if(ACL[v])L.push(` ip access-group ${ACL[v][0]} ${ACL[v][1]}`);
+    L.push(' no shutdown',' exit');});
+  const excl=role==='C1'?[[1,20],[138,254]]:role==='C2'?[[1,137]]:[[1,20]];
+  L.push('!',hq?`!=== DHCP pools: split scope. ${role==='C1'?'This core hands out .21-.137, CORE-2 hands out .138-.254':'This core hands out .138-.254, CORE-1 hands out .21-.137'} ===`:'!=== DHCP pools ===');
+  [10,11,20,30,40,60].forEach(v=>{
+    excl.forEach(([a,b])=>L.push(`ip dhcp excluded-address 10.${N}.${v}.${a} 10.${N}.${v}.${b}`));
+    L.push(`ip dhcp pool S${N}-${VNAME[v]}`,` network 10.${N}.${v}.0 255.255.255.0`,` default-router 10.${N}.${v}.1`,` dns-server ${v===60?'8.8.8.8':DNS}`);
+    if(v===20)L.push(` option 150 ip ${CME}`);L.push(' exit');});
+  L.push('!','!=== OSPF ===','router ospf 1',` router-id ${rid}`,...vl.filter(v=>!(hq&&v===99)).map(v=>` passive-interface Vlan${v}`),` network 10.${N}.0.0 0.0.255.255 area ${hq?0:N}`,' exit');
+  L.push(mgmt(),ftr());return J(L);
+}
+function edgeIn(greFrom,extra){return ['!','!--- EDGE-IN: anti-spoofing + only what we expect from the internet ---','ip access-list extended EDGE-IN',
+ ' deny ip 10.0.0.0 0.255.255.255 any',' deny ip 172.16.0.0 0.15.255.255 any',' deny ip 192.168.0.0 0.0.255.255 any',' deny ip 127.0.0.0 0.255.255.255 any',
+ ...greFrom.map(ip=>` permit gre host ${ip} any`),...(extra||[]),
+ ' permit tcp any any established',' permit udp any eq 53 any',' permit icmp any any echo-reply',' permit icmp any any unreachable',' permit icmp any any time-exceeded',' deny ip any any',' exit'];}
+const md5=[` ip ospf message-digest-key 1 md5 ${OSPFKEY}`,' ip ospf authentication message-digest'];
+function hqEdgeCfg(){
+  const L=[hdr('HQ-EDGE'),'!','!--- WAN: ISP1 primary, ISP2 backup ---',
+   'interface GigabitEthernet0/0',' description WAN-ISP1-PRIMARY',' ip address 200.1.1.2 255.255.255.252',' ip nat outside',' ip access-group EDGE-IN in',' no shutdown',' exit',
+   'interface GigabitEthernet0/1',' description WAN-ISP2-BACKUP',' ip address 200.2.2.2 255.255.255.252',' ip nat outside',' ip access-group EDGE-IN in',' no shutdown',' exit',
+   'interface GigabitEthernet0/2',' description LAN-TO-HQ-CORE-1',' ip address 10.1.254.1 255.255.255.252',' ip nat inside',' no shutdown',' exit',
+   'interface Loopback0',' ip address 1.1.1.1 255.255.255.255',' exit',
+   '!','!--- PRIMARY GRE tunnels via ISP1 (OSPF cost 10) ---'];
+  BRANCHES.forEach(b=>L.push(`interface Tunnel${b.n}`,` description GRE-PRIMARY-TO-${b.code}`,` ip address 172.16.${b.n}.1 255.255.255.252`,' ip ospf cost 10',md5,' tunnel source GigabitEthernet0/0',` tunnel destination ${b.wan}`,' exit'));
+  L.push('!','!--- BACKUP GRE tunnels via ISP2 (OSPF cost 100, used only if the primary dies) ---');
+  BRANCHES.forEach(b=>L.push(`interface Tunnel${10+b.n}`,` description GRE-BACKUP-TO-${b.code}`,` ip address 172.17.${b.n}.1 255.255.255.252`,' ip ospf cost 100',md5,' tunnel source GigabitEthernet0/1',` tunnel destination ${b.wan}`,' exit'));
+  L.push('!','!--- IP SLA: ping ISP1 every 5 s; if it stops answering, the primary default route is withdrawn ---',
+   'ip sla 1',' icmp-echo 200.1.1.1 source-interface GigabitEthernet0/0',' frequency 5',' exit','ip sla schedule 1 life forever start-time now','track 1 ip sla 1 reachability',' exit',
+   'ip route 0.0.0.0 0.0.0.0 200.1.1.1 track 1','ip route 0.0.0.0 0.0.0.0 200.2.2.1 10',
+   '!','!--- NAT: everyone at HQ out of ISP1, web server published on port 80 ---','access-list 1 permit 10.1.0.0 0.0.255.255','ip nat inside source list 1 interface GigabitEthernet0/0 overload','ip nat inside source static tcp 10.1.50.11 80 200.1.1.2 80',
+   edgeIn(BRANCHES.map(b=>b.wan),[' permit tcp any host 200.1.1.2 eq 80']),
+   '!','!--- OSPF: tunnels + HQ in area 0, hand the default route to everyone ---','router ospf 1',' router-id 1.1.1.1',' network 10.1.254.0 0.0.0.3 area 0',' network 172.16.0.0 0.0.255.255 area 0',' network 172.17.0.0 0.0.255.255 area 0',' default-information originate',' exit',
+   mgmt(),ftr(),'!','!--- NAT FAILOVER (run only while ISP1 is down; Packet Tracer cannot switch NAT automatically) ---','! configure terminal','! no ip nat inside source list 1 interface GigabitEthernet0/0 overload','! ip nat inside source list 1 interface GigabitEthernet0/1 overload');
+  return J(L);
+}
+function brEdgeCfg(s){
+  const N=s.n;
+  return J([hdr(`${s.code}-EDGE`),'!','!--- WAN ---','interface GigabitEthernet0/0',` description WAN-${s.isp}`,` ip address ${s.wan} 255.255.255.252`,' ip nat outside',' ip access-group EDGE-IN in',' no shutdown',' exit',
+   'interface GigabitEthernet0/1',` description LAN-TO-${s.code}-DSW`,` ip address 10.${N}.254.1 255.255.255.252`,' ip nat inside',' no shutdown',' exit',
+   'interface GigabitEthernet0/2',' shutdown',' exit','interface Loopback0',` ip address ${N}.${N}.${N}.1 255.255.255.255`,' exit',
+   '!','!--- Two GRE tunnels to HQ: primary lands on HQ\'s ISP1 address, backup on its ISP2 address ---',
+   'interface Tunnel0',' description GRE-PRIMARY-TO-HQ',` ip address 172.16.${N}.2 255.255.255.252`,' ip ospf cost 10',md5,' tunnel source GigabitEthernet0/0',' tunnel destination 200.1.1.2',' exit',
+   'interface Tunnel1',' description GRE-BACKUP-TO-HQ',` ip address 172.17.${N}.2 255.255.255.252`,' ip ospf cost 100',md5,' tunnel source GigabitEthernet0/0',' tunnel destination 200.2.2.2',' exit',
+   '!','!--- Local internet breakout ---',`ip route 0.0.0.0 0.0.0.0 ${s.gw}`,`access-list 1 permit 10.${N}.0.0 0.0.255.255`,'ip nat inside source list 1 interface GigabitEthernet0/0 overload',
+   edgeIn(['200.1.1.2','200.2.2.2']),
+   '!',`!--- OSPF: tunnels in area 0, branch LAN in area ${N} (this router is the ABR) ---`,'router ospf 1',` router-id ${N}.${N}.${N}.1`,` network 172.16.${N}.0 0.0.0.3 area 0`,` network 172.17.${N}.0 0.0.0.3 area 0`,` network 10.${N}.254.0 0.0.0.3 area ${N}`,' default-information originate',' exit',
+   mgmt(),ftr()]);
+}
+function cmeCfg(){
+  const dn=[];for(let i=1;i<=60;i++)dn.push(`ephone-dn ${i}`,` number ${1000+i}`,' exit');
+  return J([hdr('HQ-CME'),'interface FastEthernet0/0',' description VOICE-VLAN-20',` ip address ${CME} 255.255.255.0`,' no shutdown',' exit','interface FastEthernet0/1',' shutdown',' exit',
+   'ip route 0.0.0.0 0.0.0.0 10.1.20.1','!','!--- Call manager: phones at all 5 sites register here ---','telephony-service',' max-ephones 60',' max-dn 60',` ip source-address ${CME} port 2000`,' auto assign 1 to 60',' exit',
+   '!','!--- Directory numbers 1001-1060 (handed out as phones register) ---',dn,mgmt(),ftr()]);
+}
+function inetCfg(){
+  return J([hdr('INET-R'),'interface GigabitEthernet0/0',' description PUBLIC-SERVER-LAN',' ip address 8.8.8.1 255.255.255.0',' no shutdown',' exit',
+   'interface Serial0/0/0',' description TO-ISP1',' ip address 100.0.1.1 255.255.255.252',' clock rate 2000000',' no shutdown',' exit',
+   'interface Serial0/0/1',' description TO-ISP2',' ip address 100.0.2.1 255.255.255.252',' clock rate 2000000',' no shutdown',' exit',
+   'interface Serial0/1/0',' description TO-ISP3',' ip address 100.0.3.1 255.255.255.252',' clock rate 2000000',' no shutdown',' exit',
+   'router bgp 65000',' neighbor 100.0.1.2 remote-as 100',' neighbor 100.0.2.2 remote-as 200',' neighbor 100.0.3.2 remote-as 300',' network 8.8.8.0 mask 255.255.255.0',' exit',ftr()]);
+}
+function ispCfg(id){
+  const D={
+   ISP1:{as:100,ser:[['Serial0/0/0','TO-INET-R','100.0.1.2',0],['Serial0/0/1','TO-ISP2','100.12.0.1',1]],ge:[['GigabitEthernet0/0','TO-HQ-EDGE (primary)','200.1.1.1'],['GigabitEthernet0/1','TO-BRA-EDGE','200.1.1.5']],nb:[['100.0.1.1',65000],['100.12.0.2',200]],net:['200.1.1.0','200.1.1.4']},
+   ISP2:{as:200,ser:[['Serial0/0/0','TO-INET-R','100.0.2.2',0],['Serial0/0/1','TO-ISP1','100.12.0.2',0],['Serial0/1/0','TO-ISP3','100.23.0.1',1]],ge:[['GigabitEthernet0/0','TO-HQ-EDGE (backup)','200.2.2.1'],['GigabitEthernet0/1','TO-BRB-EDGE','200.2.2.5']],nb:[['100.0.2.1',65000],['100.12.0.1',100],['100.23.0.2',300]],net:['200.2.2.0','200.2.2.4']},
+   ISP3:{as:300,ser:[['Serial0/0/0','TO-INET-R','100.0.3.2',0],['Serial0/0/1','TO-ISP2','100.23.0.2',0]],ge:[['GigabitEthernet0/0','TO-BRC-EDGE','200.3.3.1'],['GigabitEthernet0/1','TO-WH-EDGE','200.3.3.5']],nb:[['100.0.3.1',65000],['100.23.0.1',200]],net:['200.3.3.0','200.3.3.4']}}[id];
+  return J([hdr(id),D.ser.map(([i,d,ip,dce])=>[`interface ${i}`,` description ${d}`,` ip address ${ip} 255.255.255.252`,dce?' clock rate 2000000':null,' no shutdown',' exit']),
+   D.ge.map(([i,d,ip])=>[`interface ${i}`,` description ${d}`,` ip address ${ip} 255.255.255.252`,' no shutdown',' exit']),'interface GigabitEthernet0/2',' shutdown',' exit',
+   `router bgp ${D.as}`,D.nb.map(([ip,as])=>` neighbor ${ip} remote-as ${as}`),D.net.map(n=>` network ${n} mask 255.255.255.252`),' exit',ftr()]);
+}
+function endCfg(n){
+  const m=n.meta,N=m.n,cable=m.port?`${m.ifc} → ${m.sw} ${m.port}  (Copper Straight-Through)`:'';
+  const W=m.wifi?WIFI[m.wifi]:null;
+  switch(m.kind){
+  case 'pc':case 'fin':{const v=m.kind==='fin'?11:10;return J([`${n.id}  ·  PC-PT  ·  VLAN ${v} ${VNAME[v]}`,'','CABLE',`  ${cable}`,'','Desktop > IP Configuration','  Select ......... DHCP',`  Expect IP ...... 10.${N}.${v}.21 – 10.${N}.${v}.254  /24`,`  Gateway ........ 10.${N}.${v}.1`,`  DNS ............ ${DNS}`,'',
+   'TESTS  (Desktop > Command Prompt)','  ipconfig',`  ping 10.${N}.${v}.1`,`  ping ${DNS}`,'  ping 8.8.8.8','  Web Browser → http://web.netlab.local','  Web Browser → http://www.internet.com','',
+   'EXPECTED ACL RESULTS',m.kind==='fin'?'  http://finance.netlab.local ....... WORKS (finance VLAN)':'  http://finance.netlab.local ....... BLOCKED (staff are not finance)','  telnet 10.1.99.11 ................. BLOCKED (telnet denied)',m.kind==='pc'?'  ping a finance PC (10.x.11.x) ..... BLOCKED':null,'  ssh -l admin 10.1.99.11 ........... BLOCKED (only IT-ADMIN)']);}
+  case 'admin':return J([`${n.id}  ·  PC-PT  ·  VLAN 99 MGMT (static)`,'','CABLE',`  ${cable}`,'','Desktop > IP Configuration','  Select ......... Static',`  IP ............. ${ADMIN}`,'  Mask ........... 255.255.255.0','  Gateway ........ 10.1.99.1',`  DNS ............ ${DNS}`,'',
+   'TESTS  (Desktop > Command Prompt)','  ssh -l admin 10.1.99.11        (HQ-F1-SW, password Cisco123!)','  ssh -l admin 10.2.99.1         (BRA-DSW over the GRE tunnel)','  ssh -l admin 10.5.99.12        (WH-YARD-SW)','  Web Browser → http://finance.netlab.local   (allowed for admin)','','This is the ONLY host allowed in by "access-class 10" on every VTY line.']);
+  case 'phone':return J([`${n.id}  ·  IP Phone 7960  ·  voice VLAN 20`,'','CABLE',`  ${cable}`,'','POWER','  The 3560-24PS gives PoE. If the screen stays dark: Physical tab →','  drag the power adapter onto the phone socket.','','CONFIG','  Nothing to type. The phone:',`   1. gets 10.${N}.20.x from DHCP (voice VLAN via "switchport voice vlan 20")`,`   2. learns the call manager ${CME} from DHCP option 150`,'   3. registers and shows a number between 1001 and 1060','',
+   'CHECK','  On HQ-CME:  show ephone registered','  Call test:  click the handset, dial another phone\'s number']);
+  case 'cam':return J([`${n.id}  ·  Webcam (IoT)  ·  VLAN 30 CCTV`,'','SETUP','  1. Advanced > I/O Config → Network Adapter: PT-IOT-NM-1CFE (wired)',`  2. Cable FastEthernet0 → ${m.sw} ${m.port}  (Copper Straight-Through)`,'  3. Config > Settings → IP Configuration: DHCP',`     Expect 10.${N}.30.21+`,'  4. Config > Settings → IoT Server: Remote Server',`     Server Address ${NVR}   User admin   Password admin   → Connect`,'',
+   'BEFORE STEP 4','  HQ-SRV-NVR must have IoT ON and an account: from any PC browser go to',`  http://${NVR}  → "Sign up now" → admin / admin`,'','EXPECTED ACL RESULTS',`  camera → NVR ${NVR} .......... WORKS`,'  camera → anything else ......... BLOCKED (CCTV-IN)']);
+  case 'ap':return J([`${n.id}  ·  AccessPoint-PT  ·  VLAN ${W.vlan} ${VNAME[W.vlan]}`,'','CABLE',`  ${cable}`,'','Config > Port 1 (wireless)',`  SSID ............ ${W.ssid}`,`  Channel ......... ${m.ch}`,'  Authentication .. WPA2-PSK',`  PSK Pass Phrase . ${W.key}`,'  Encryption ...... AES','',
+   'The switch port puts everything from this AP into VLAN '+W.vlan+'.',m.wifi==='guest'?'Guests get 8.8.8.8 as DNS and only web/DNS out to the internet (GUEST-IN).':'Corp Wi-Fi users get the same rules as staff PCs (STAFF-IN).']);
+  case 'laptop':return J([`${n.id}  ·  Laptop-PT  ·  wireless`,'','HARDWARE','  Physical tab → power off → drag out PT-LAPTOP-NM-1CFE','  → drag in WPC300N → power on','',`Config > Wireless0`,`  SSID ............ ${W.ssid}`,'  Authentication .. WPA2-PSK',`  PSK Pass Phrase . ${W.key}`,'  IP Configuration  DHCP',`  Expect .......... 10.${N}.${W.vlan}.21+  (associates with ${m.ap})`,'',
+   'TESTS',m.wifi==='guest'?'  Web Browser → http://www.internet.com ........ WORKS':'  Web Browser → http://web.netlab.local ......... WORKS',m.wifi==='guest'?`  ping ${DNS} (HQ DNS) .................. BLOCKED`:'  Web Browser → http://www.internet.com ......... WORKS']);
+  case 'server':{const sv=m.srv;const L=[`${n.id}  ·  Server-PT  ·  ${sv.svc}`,'','CABLE',`  ${cable}`,'','Desktop > IP Configuration (static)',`  IP ............. ${sv.ip}`,'  Mask ........... 255.255.255.0','  Gateway ........ 10.1.50.1',`  DNS ............ ${DNS}`,'','Services tab: turn OFF everything you do not need, then:'];
+   if(sv.k==='DNS')L.push('  DNS → On, add A records:','    web.netlab.local      10.1.50.11','    mail.netlab.local     10.1.50.12','    finance.netlab.local  10.1.50.15','    nvr.netlab.local      10.1.50.20','    www.internet.com      8.8.8.8');
+   if(sv.k==='WEB')L.push('  HTTP + HTTPS → On','  Edit index.html → "Company intranet"','','Published to the internet: http://200.1.1.2 (static NAT on HQ-EDGE)');
+   if(sv.k==='MAIL')L.push('  EMAIL → On, Domain Name: netlab.local','  Users: user1 / Cisco123!, user2 / Cisco123!','  On PCs: Desktop > Email, server mail.netlab.local');
+   if(sv.k==='SYSLOG')L.push('  SYSLOG → On   (every router/switch sends logs here)','  NTP → On      (every router/switch syncs time here)');
+   if(sv.k==='FIN')L.push('  HTTP → On','  Edit index.html → "Finance portal"','','Protected by SERVERS-OUT: only VLAN 11 (finance) + IT-ADMIN can reach it.');
+   if(sv.k==='NVR')L.push('  IoT → On','  Then from any PC browser: http://10.1.50.20 → "Sign up now" → admin / admin','  Every camera registers here; open the same page to see them.');
+   return J(L);}
+  }
+  return '';
+}
+function inetSrvCfg(){return J(['INET-SRV  ·  Server-PT  ·  "the internet"','','CABLE','  FastEthernet0 → INET-R GigabitEthernet0/0  (Copper Cross-Over)','','Desktop > IP Configuration (static)','  IP ............. 8.8.8.8','  Mask ........... 255.255.255.0','  Gateway ........ 8.8.8.1','  DNS ............ 8.8.8.8','','Services','  DNS → On, A record:  www.internet.com  8.8.8.8','  HTTP → On, edit index.html → "Welcome to the internet"']);}
+function configFor(n){
+  if(n.id==='INET-R')return inetCfg();
+  if(n.id==='INET-SRV')return inetSrvCfg();
+  if(/^ISP\d$/.test(n.id))return ispCfg(n.id);
+  if(n.id==='HQ-EDGE')return hqEdgeCfg();
+  if(n.id==='HQ-CME')return cmeCfg();
+  if(n.type==='router')return brEdgeCfg(siteOf(n.site));
+  if(n.type==='l3')return l3Cfg(n);
+  if(n.type==='switch')return accessCfg(n);
+  return endCfg(n);
+}
+function factsFor(n){
+  const s=siteOf(n.site);
+  const f=[['Model',n.model],['Site',s?s.name:'Internet / providers']];
+  if(n.meta&&n.meta.floor)f.push(['Floor',n.meta.floor]);
+  const isp={ISP1:[['AS','100'],['Links','HQ 200.1.1.1 · BRA 200.1.1.5']],ISP2:[['AS','200'],['Links','HQ 200.2.2.1 · BRB 200.2.2.5']],ISP3:[['AS','300'],['Links','BRC 200.3.3.1 · WH 200.3.3.5']],'INET-R':[['AS','65000'],['LAN','8.8.8.1/24']],'INET-SRV':[['IP','8.8.8.8/24']]}[n.id];
+  if(isp)f.push(...isp);
+  if(n.id==='HQ-EDGE')f.push(['WAN','200.1.1.2 (ISP1) · 200.2.2.2 (ISP2)'],['LAN','10.1.254.1/30'],['Tunnels','Tu2-5 primary · Tu12-15 backup'],['Failover','IP SLA 1 tracks 200.1.1.1']);
+  else if(n.type==='router'&&s&&!s.hq)f.push(['WAN',s.wan+'/30'],['LAN',`10.${s.n}.254.1/30`],['Tunnel0',`172.16.${s.n}.2/30 (primary)`],['Tunnel1',`172.17.${s.n}.2/30 (backup)`],['OSPF',`ABR · area 0 + area ${s.n}`]);
+  if(n.id==='HQ-CME')f.push(['IP',CME+'/24'],['Phones','up to 60 · DN 1001-1060']);
+  if(n.type==='l3')f.push(['Gateways',s.hq?`10.1.x.1 (HSRP VIP) · this box .${n.id.endsWith('1')?2:3}`:`10.${s.n}.x.1`],['Mgmt',s.hq?`10.1.99.${n.id.endsWith('1')?2:3}`:`10.${s.n}.99.1`]);
+  if(n.type==='switch')f.push(['Mgmt IP',n.mgmt+'/24'],['Ports used',`${n.ports.length} of 24`]);
+  if(n.meta){const m=n.meta;
+    if(m.srv)f.push(['IP',m.srv.ip+'/24']);
+    else if(m.kind==='admin')f.push(['IP',ADMIN+'/24']);
+    else{const v={pc:10,fin:11,phone:20,cam:30}[m.kind]||(m.wifi?WIFI[m.wifi].vlan:null);if(v)f.push(['IP',`DHCP · 10.${m.n}.${v}.0/24`]);}
+    if(m.port)f.push(['Plugged into',`${m.sw} ${short(m.port)}`]);
+    if(m.ap)f.push(['Joins',m.ap]);}
+  return f;
+}
+function hintFor(n){
+  if(n.meta){if(n.meta.srv)return n.meta.srv.ip;if(n.meta.kind==='admin')return ADMIN;return n.meta.port?short(n.meta.port):'Wi-Fi';}
+  if(n.type==='switch')return n.mgmt;
+  const ip={'INET-R':'AS 65000','INET-SRV':'8.8.8.8',ISP1:'AS 100',ISP2:'AS 200',ISP3:'AS 300','HQ-EDGE':'200.1.1.2','HQ-CME':CME,'HQ-CORE-1':'10.1.x.2','HQ-CORE-2':'10.1.x.3'}[n.id];
+  if(ip)return ip;const s=siteOf(n.site);return n.type==='router'?s.wan:`10.${s.n}.x.1`;
+}
+
+/* ================================================================
+   RENDER MAP
+   ================================================================ */
+const NS='http://www.w3.org/2000/svg';
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a||{})e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
+const $=id=>document.getElementById(id);
+const svg=$('map'),vp=$('vp'),stage=$('stage'),panel=$('panel');
+const nodeEl={},linkEls=[];
+function render(){
+  const gZ=el('g',{},vp),gL=el('g',{},vp),gG=el('g',{id:'gre'},vp),gN=el('g',{},vp);
+  const zi=ZONES.INET;
+  el('rect',{x:zi.x,y:zi.y,width:zi.w,height:zi.h,rx:24,class:'zone inet','data-zone':'INET'},gZ);
+  el('text',{x:60,y:62,class:'zt'},gZ).textContent='Internet & service providers';
+  el('text',{x:60,y:86,class:'zs'},gZ).textContent='INET-R + 3 ISPs on serial links · eBGP between all providers · each site plugs into its ISP over copper';
+  SITES.forEach(s=>{const b=s.box;
+    el('rect',{x:b.x,y:b.y,width:b.w,height:b.h,rx:24,class:'zone '+(s.hq?'hq':'br'),'data-zone':s.code},gZ);
+    el('text',{x:b.x+24,y:b.y+40,class:'zt'},gZ).textContent=`Site ${s.n} · ${s.name}`;
+    el('text',{x:b.x+24,y:b.y+62,class:'zs'},gZ).textContent=s.hq?'10.1.0.0/16 · OSPF area 0 · ISP1 + ISP2':`10.${s.n}.0.0/16 · OSPF area ${s.n} · ${s.isp}`;
+  });
+  const pairCount={},pairTotal={};
+  links.forEach(l=>{const k=[l.a,l.b].sort().join('|');pairTotal[k]=(pairTotal[k]||0)+1;});
+  links.forEach(l=>{
+    const a=byId[l.a],b=byId[l.b],key=[l.a,l.b].sort().join('|');
+    const k=pairCount[key]=(pairCount[key]||0)+1;const off=pairTotal[key]>1?(k===1?-5:5):0;
+    const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,ox=-dy/len*off,oy=dx/len*off;
+    const ln=el('line',{x1:a.x+ox,y1:a.y+oy,x2:b.x+ox,y2:b.y+oy,class:'lk '+l.kind},gL);
+    el('title',{},ln).textContent=`${l.a} ${short(l.ap)}  ↔  ${l.b} ${short(l.bp)}\n${l.cable}`;
+    linkEls.push({l,ln});
+  });
+  const hq=byId['HQ-EDGE'];
+  TUNNELS.forEach(t=>{const b=byId[t.br];const mx=(hq.x+b.x)/2,dist=Math.abs(hq.x-b.x);
+    const p1=el('path',{d:`M${hq.x} ${hq.y} Q ${mx} ${Math.min(hq.y,b.y)-150-dist*0.04} ${b.x} ${b.y}`,class:'gre'},gG);
+    el('title',{},p1).textContent=`Primary GRE via ISP1: HQ-EDGE Tunnel${t.n} (172.16.${t.n}.1) ↔ ${t.br} Tunnel0 (172.16.${t.n}.2) · OSPF cost 10`;
+    const p2=el('path',{d:`M${hq.x} ${hq.y} Q ${mx} ${Math.min(hq.y,b.y)-90-dist*0.02} ${b.x} ${b.y}`,class:'gre bk'},gG);
+    el('title',{},p2).textContent=`Backup GRE via ISP2: HQ-EDGE Tunnel${10+t.n} (172.17.${t.n}.1) ↔ ${t.br} Tunnel1 (172.17.${t.n}.2) · OSPF cost 100`;});
+  nodes.forEach(n=>{
+    const big=['router','l3','switch'].includes(n.type)||n.big,sz=big?50:32;
+    const g=el('g',{class:'node','data-id':n.id,transform:`translate(${n.x},${n.y})`},gN);
+    el('circle',{r:big?33:21,class:'halo'},g);
+    el('use',{href:`#i-${n.type}`,x:-sz/2,y:-sz/2,width:sz,height:sz,class:`c-${n.type}`},g);
+    el('text',{y:big?50:33,class:'lbl'+(big?'':' s')},g).textContent=big?n.id:n.sh;
+    nodeEl[n.id]=g;
+  });
+}
+
+/* ---------- view box, animation, minimap ---------- */
+let vb={x:0,y:0,w:1000,h:800},anim=null;
+const mini=$('miniSvg'),miniView=$('miniView');
+function setVB(){
+  svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+  const r=svg.getBoundingClientRect(),scale=r.width/vb.w;
+  svg.classList.toggle('z-far',scale<0.5);svg.classList.toggle('z-xfar',scale<0.22);
+  miniView.setAttribute('x',vb.x);miniView.setAttribute('y',vb.y);miniView.setAttribute('width',vb.w);miniView.setAttribute('height',vb.h);
+  updateCrumb();
+}
+function animateTo(t,ms=380){
+  cancelAnimationFrame(anim);const s={...vb},t0=performance.now();
+  const step=now=>{const k=Math.min(1,(now-t0)/ms),e=1-Math.pow(1-k,3);
+    vb={x:s.x+(t.x-s.x)*e,y:s.y+(t.y-s.y)*e,w:s.w+(t.w-s.w)*e,h:s.h+(t.h-s.h)*e};setVB();if(k<1)anim=requestAnimationFrame(step);};
+  anim=requestAnimationFrame(step);
+}
+function visibleW(){const r=svg.getBoundingClientRect();return r.width-(panel.classList.contains('open')?Math.min(520,r.width):0);}
+function rectView(x,y,w,h,padPx=40){
+  const r=svg.getBoundingClientRect(),aw=Math.max(200,visibleW()-padPx*2),ah=Math.max(200,r.height-padPx*2-40);
+  const s=Math.max(w/aw,h/ah),W=r.width*s,H=r.height*s;
+  return {x:x+w/2-(visibleW()*s)/2,y:y+h/2-H/2-20*s,w:W,h:H};
+}
+function goZone(code,instant){
+  const z=code==='ALL'?{x:0,y:0,w:WORLD.w,h:WORLD.h}:ZONES[code];
+  const t=rectView(z.x,z.y,z.w,z.h);if(instant){vb=t;setVB();}else animateTo(t);
+  document.querySelectorAll('.jump button').forEach(b=>b.classList.toggle('on',b.dataset.z===code));
+}
+function centerOn(n,w){const r=svg.getBoundingClientRect();w=w||Math.min(vb.w,1100);const h=w*r.height/r.width;const vis=visibleW()/r.width;animateTo({x:n.x-w*vis/2,y:n.y-h/2,w,h});}
+function zoomAt(k,cx,cy){const nw=vb.w*k;if(nw<250||nw>WORLD.w*3)return;cancelAnimationFrame(anim);vb={x:cx-(cx-vb.x)*k,y:cy-(cy-vb.y)*k,w:vb.w*k,h:vb.h*k};setVB();}
+function updateCrumb(){
+  const cx=vb.x+vb.w/2,cy=vb.y+vb.h/2;let where='Overview';
+  if(vb.w<WORLD.w*0.6){for(const [k,z] of Object.entries(ZONES)){if(cx>=z.x-40&&cx<=z.x+z.w+40&&cy>=z.y-40&&cy<=z.y+z.h+40){where=k==='INET'?'Internet & ISPs':`Site ${siteOf(k).n} · ${siteOf(k).name}`;break;}}}
+  const pct=Math.round(svg.getBoundingClientRect().width/vb.w*100);
+  $('crumb').textContent=`${where}  ·  ${pct}%`;
+}
+function setupMini(){
+  const w=230,h=Math.round(w*WORLD.h/WORLD.w);mini.setAttribute('viewBox',`0 0 ${WORLD.w} ${WORLD.h}`);mini.style.height=h+'px';
+  let md=false;const go=e=>{const r=mini.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*WORLD.w,y=(e.clientY-r.top)/r.height*WORLD.h;cancelAnimationFrame(anim);vb.x=x-vb.w/2;vb.y=y-vb.h/2;setVB();};
+  mini.addEventListener('pointerdown',e=>{md=true;mini.setPointerCapture(e.pointerId);go(e);});
+  mini.addEventListener('pointermove',e=>{if(md)go(e);});
+  mini.addEventListener('pointerup',()=>md=false);
+}
+
+/* ---------- map input ---------- */
+svg.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClientRect();
+  const k=e.ctrlKey?Math.exp(e.deltaY*0.01):Math.exp(e.deltaY*0.0015);
+  zoomAt(k,vb.x+(e.clientX-r.left)/r.width*vb.w,vb.y+(e.clientY-r.top)/r.height*vb.h);},{passive:false});
+let drag=null;
+svg.addEventListener('pointerdown',e=>{const nd=e.target.closest('.node');cancelAnimationFrame(anim);
+  drag={sx:e.clientX,sy:e.clientY,ox:vb.x,oy:vb.y,moved:false,node:nd?nd.dataset.id:null};svg.setPointerCapture(e.pointerId);hideTip();});
+svg.addEventListener('pointermove',e=>{
+  if(!drag){const nd=e.target.closest('.node');nd?showTip(byId[nd.dataset.id],e):hideTip();return;}
+  const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;if(Math.abs(dx)+Math.abs(dy)>4){drag.moved=true;svg.classList.add('dragging');}
+  if(drag.moved){const r=svg.getBoundingClientRect();vb.x=drag.ox-dx/r.width*vb.w;vb.y=drag.oy-dy/r.height*vb.h;setVB();}});
+svg.addEventListener('pointerup',()=>{if(drag&&!drag.moved){if(drag.node)select(drag.node);else deselect();}drag=null;svg.classList.remove('dragging');});
+svg.addEventListener('dblclick',e=>{if(e.target.closest('.node'))return;const zn=e.target.closest('.zone');if(zn)goZone(zn.dataset.zone);});
+svg.addEventListener('pointerleave',()=>hideTip());
+const tip=$('tip');
+function showTip(n,e){const r=stage.getBoundingClientRect();tip.innerHTML=`<b>${n.id}</b><span>${n.role}</span><br><span style="font-family:ui-monospace,Menlo,monospace">${hintFor(n)}</span>`;tip.style.display='block';
+  let x=e.clientX-r.left+14,y=e.clientY-r.top+14;if(x+300>r.width)x-=320;tip.style.left=x+'px';tip.style.top=y+'px';}
+function hideTip(){tip.style.display='none';}
+$('zIn').onclick=()=>zoomAt(0.7,vb.x+vb.w/2,vb.y+vb.h/2);
+$('zOut').onclick=()=>zoomAt(1.4,vb.x+vb.w/2,vb.y+vb.h/2);
+$('zFit').onclick=()=>goZone('ALL');
+$('tGre').onclick=e=>{const on=!svg.classList.toggle('hide-gre');e.currentTarget.classList.toggle('on',on);};
+
+/* ---------- selection + panel ---------- */
+let curTab='cfg',selected=null;
+const iconSvg=t=>`<svg viewBox="0 0 40 40" class="c-${t}"><use href="#i-${t}"/></svg>`;
+const escH=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const hiCfg=t=>escH(t).split('\n').map(l=>/^\s*!/.test(l)?`<span class="c">${l}</span>`:l).join('\n');
+function select(id,fromTree){
+  const n=byId[id];if(!n)return;selected=id;
+  Object.values(nodeEl).forEach(g=>g.classList.remove('sel','nb'));
+  svg.classList.add('focus');nodeEl[id].classList.add('sel');
+  linkEls.forEach(({l,ln})=>{const hit=l.a===id||l.b===id;ln.classList.toggle('hl',hit);if(hit)nodeEl[l.a===id?l.b:l.a].classList.add('nb');});
+  const mine=links.filter(l=>l.a===id||l.b===id).map(l=>l.a===id?{p:l.ap,peer:l.b,pp:l.bp,c:l.cable}:{p:l.bp,peer:l.a,pp:l.ap,c:l.cable});
+  let tun=[];
+  if(id==='HQ-EDGE')tun=TUNNELS.flatMap(t=>[{p:`Tunnel${t.n}`,peer:t.br,pp:'Tunnel0',c:'GRE primary (ISP1)'},{p:`Tunnel${10+t.n}`,peer:t.br,pp:'Tunnel1',c:'GRE backup (ISP2)'}]);
+  const tb=TUNNELS.find(t=>t.br===id);if(tb)tun=[{p:'Tunnel0',peer:'HQ-EDGE',pp:`Tunnel${tb.n}`,c:'GRE primary (ISP1)'},{p:'Tunnel1',peer:'HQ-EDGE',pp:`Tunnel${10+tb.n}`,c:'GRE backup (ISP2)'}];
+  const rows=[...mine,...tun].map(r=>`<tr><td>${short(r.p)}</td><td><a data-go="${r.peer}">${r.peer}</a></td><td>${short(r.pp)}</td><td style="font-family:inherit">${r.c}</td></tr>`).join('');
+  const isCli=['router','l3','switch'].includes(n.type);
+  const sib=nodes.filter(x=>x.site===n.site&&x.section===n.section),si=sib.indexOf(n);
+  const s=siteOf(n.site);
+  const nm=x=>x.sh||x.id;
+  panel.innerHTML=`<div class="ph"><div class="ic">${iconSvg(n.type)}</div><div style="min-width:0"><div class="kicker">${s?`Site ${s.n} · ${s.name}`:'Internet'} · ${TYPE_LABEL[n.type]}</div><h2>${n.id}</h2><div class="role">${n.role}</div></div>
+    <div class="acts"><button id="pLoc" title="Centre the map on this device">Locate</button><button id="pClose" title="Close (Esc)">✕</button></div></div>
+  <div class="tabs"><button class="t" data-t="cfg">${isCli?'CLI config':'Setup steps'}</button><button class="t" data-t="cab">Cabling (${mine.length+tun.length})</button><button class="t" data-t="info">Details</button><span class="sp"></span><button id="bCopy">Copy</button></div>
+  <div class="pb">
+    <div data-p="cfg">${isCli?'<div style="font-size:12px;color:var(--muted);margin-bottom:8px">Paste into the device\'s CLI tab. Lines starting with ! are comments and are ignored.</div>':''}<pre class="cfg">${hiCfg(n.config)}</pre></div>
+    <div data-p="cab"><table class="cab"><tr><th>Local port</th><th>Connects to</th><th>Their port</th><th>Cable</th></tr>${rows}</table></div>
+    <div data-p="info"><dl class="facts">${n.facts.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></div>
+    <div class="nav2"><button id="pPrev" ${si<=0?'disabled':''}>← ${si>0?nm(sib[si-1]):'Previous'}</button><button id="pNext" ${si>=sib.length-1?'disabled':''}>${si<sib.length-1?nm(sib[si+1]):'Next'} →</button></div>
+  </div>`;
+  const setTab=t=>{curTab=t;panel.querySelectorAll('.t').forEach(b=>b.classList.toggle('on',b.dataset.t===t));panel.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!==t);$('bCopy').style.visibility=t==='cfg'?'visible':'hidden';};
+  panel.querySelectorAll('.t').forEach(b=>b.onclick=()=>setTab(b.dataset.t));setTab(curTab);
+  $('pClose').onclick=deselect;$('pLoc').onclick=()=>centerOn(n,900);
+  $('bCopy').onclick=e=>copyText(n.config,e.currentTarget);
+  if(si>0)$('pPrev').onclick=()=>{select(sib[si-1].id);centerOn(sib[si-1]);};
+  if(si<sib.length-1)$('pNext').onclick=()=>{select(sib[si+1].id);centerOn(sib[si+1]);};
+  panel.querySelectorAll('[data-go]').forEach(a=>a.onclick=()=>{select(a.dataset.go);centerOn(byId[a.dataset.go]);});
+  panel.classList.add('open');stage.classList.add('panel-open');
+  markTree(id,!fromTree);
+}
+function deselect(){selected=null;panel.classList.remove('open');stage.classList.remove('panel-open');svg.classList.remove('focus');Object.values(nodeEl).forEach(g=>g.classList.remove('sel','nb'));linkEls.forEach(({ln})=>ln.classList.remove('hl'));markTree(null);}
+function copyText(t,btn){
+  const done=()=>{btn.textContent='Copied ✓';btn.classList.add('ok');setTimeout(()=>{btn.textContent='Copy';btn.classList.remove('ok');},1600);};
+  const fallback=()=>{const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){alert('Copy failed: select the text and press Cmd+C');}ta.remove();};
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(done,fallback);else fallback();
+}
+
+/* ---------- sidebar ---------- */
+const SITE_ORDER=['HQ','BRA','BRB','BRC','WH'];
+function buildSide(){
+  const zc={ALL:'var(--muted)',INET:'var(--z-inet-s)',HQ:'var(--z-hq-s)'};
+  const items=[['ALL','Overview','F'],['INET','Internet','I'],...SITE_ORDER.map(c=>[c,siteOf(c).name,String(siteOf(c).n)])];
+  $('jump').innerHTML=items.map(([z,t,k])=>`<button data-z="${z}"><span class="dot" style="background:${zc[z]||'var(--z-br-s)'}"></span>${t}<span class="k">${k}</span></button>`).join('');
+  $('jump').querySelectorAll('button').forEach(b=>b.onclick=()=>goZone(b.dataset.z));
+  const row=n=>`<div class="row" data-id="${n.id}">${iconSvg(n.type)}<span class="nm">${n.id}</span><span class="hint">${hintFor(n)}</span></div>`;
+  let h=`<details data-site="INET"><summary>Internet & ISPs<span class="cnt">5</span></summary>${['INET-SRV','INET-R','ISP1','ISP2','ISP3'].map(id=>row(byId[id])).join('')}</details>`;
+  SITE_ORDER.forEach(c=>{const s=siteOf(c),all=nodes.filter(n=>n.site===c);
+    h+=`<details data-site="${c}"><summary>Site ${s.n} · ${s.name}<span class="cnt">${all.length}</span></summary>`;
+    const core=all.filter(n=>n.section==='core');
+    h+=`<details><summary>WAN & core<span class="cnt">${core.length}</span></summary>${core.map(row).join('')}</details>`;
+    s.floors.forEach(f=>{const fl=all.filter(n=>n.section===f.f);h+=`<details><summary>${f.label}<span class="cnt">${fl.length}</span></summary>${fl.map(row).join('')}</details>`;});
+    h+='</details>';});
+  $('tree').innerHTML=h;
+  $('tree').querySelectorAll('.row').forEach(r=>r.onclick=()=>{select(r.dataset.id,true);centerOn(byId[r.dataset.id],900);});
+  const c={};nodes.forEach(n=>c[n.type]=(c[n.type]||0)+1);
+  $('sfoot').innerHTML=`<b>${nodes.length}</b> devices · <b>${links.length}</b> cables · <b>${TUNNELS.length*2}</b> tunnels<br>${c.pc} PCs · ${c.phone} phones · ${c.cam} cameras · ${c.laptop} laptops · ${c.ap} APs · ${c.server} servers · ${(c.router||0)+(c.l3||0)+(c.switch||0)} routers/switches`;
+}
+function markTree(id,scroll){
+  $('tree').querySelectorAll('.row.on').forEach(r=>r.classList.remove('on'));
+  if(!id)return;const r=$('tree').querySelector(`.row[data-id="${id}"]`);if(!r)return;r.classList.add('on');
+  if(scroll){let p=r.parentElement;while(p&&p!==$('tree')){if(p.tagName==='DETAILS')p.open=true;p=p.parentElement;}r.scrollIntoView({block:'nearest'});}
+}
+$('q').addEventListener('input',()=>{
+  const q=$('q').value.trim().toLowerCase();
+  $('tree').querySelectorAll('.row').forEach(r=>r.classList.toggle('hidden',!!q&&!byId[r.dataset.id].search.includes(q)));
+  $('tree').querySelectorAll('details').forEach(d=>{const any=d.querySelector('.row:not(.hidden)');d.classList.toggle('hidden',!any);if(q)d.open=!!any;});
+});
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const r=$('tree').querySelector('.row:not(.hidden)');if(r){select(r.dataset.id,true);centerOn(byId[r.dataset.id],900);}}if(e.key==='Escape'){$('q').value='';$('q').dispatchEvent(new Event('input'));$('q').blur();}});
+$('bSide').onclick=()=>{document.body.classList.toggle('nosb');setTimeout(setVB,220);};
+
+/* ---------- theme ---------- */
+function setTheme(t){document.documentElement.dataset.theme=t;localStorage.setItem('pt5-theme',t);$('bTheme').textContent=t==='dark'?'☀':'☾';}
+$('bTheme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+
+/* ---------- legend ---------- */
+function legend(){
+  const it=Object.keys(TYPE_LABEL).map(t=>`<div class="it">${iconSvg(t)}${TYPE_LABEL[t]}</div>`).join('');
+  const ln=[['--wan','WAN copper',''],['--serial','Serial (DCE)','dash'],['--trunk','Trunk',''],['--copper','Access copper',''],['--wireless','Wireless','dash'],['--gre','GRE primary','dash'],['--gre2','GRE backup','dash']].map(([c,t,d])=>`<div class="it"><span class="ln ${d}" style="border-color:var(${c})"></span>${t}</div>`).join('');
+  const lg=$('legend');lg.innerHTML='<div class="tg">Legend · click to hide</div>'+it+ln;
+  const tog=()=>{lg.classList.toggle('mini');lg.querySelector('.tg').textContent=lg.classList.contains('mini')?'Legend ▸':'Legend · click to hide';};
+  lg.onclick=tog;if(innerHeight<800)tog();
+}
+
+/* ---------- toolbar ---------- */
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
+$('bExport').onclick=e=>{e.stopPropagation();$('mExport').classList.toggle('open');};
+document.addEventListener('click',()=>$('mExport').classList.remove('open'));
+$('bAll').onclick=()=>{const order=['router','l3','switch','server'];const list=nodes.filter(n=>order.includes(n.type)).sort((a,b)=>order.indexOf(a.type)-order.indexOf(b.type));
+  download('all-device-configs.txt',list.map(n=>`!${'='.repeat(60)}\n! ${n.id}  (${n.model})\n!${'='.repeat(60)}\n${n.config}\n`).join('\n'),'text/plain');};
+$('bCsv').onclick=()=>download('cabling-sheet.csv',['Device A,Port A,Device B,Port B,Cable',...links.map(l=>[l.a,l.ap,l.b,l.bp,l.cable].map(v=>`"${v}"`).join(','))].join('\n'),'text/csv');
+
+/* ---------- keyboard ---------- */
+document.addEventListener('keydown',e=>{
+  if((e.target.matches&&e.target.matches('input,textarea'))||e.metaKey||e.ctrlKey)return;
+  const k=e.key;
+  if(k==='Escape'){if($('guide').classList.contains('open'))$('guide').classList.remove('open');else deselect();return;}
+  if(k==='/'){e.preventDefault();document.body.classList.remove('nosb');$('q').focus();return;}
+  if(k==='f'||k==='F'||k==='0')goZone('ALL');
+  else if(k==='i'||k==='I')goZone('INET');
+  else if(/^[1-5]$/.test(k))goZone(SITES.find(s=>s.n===+k).code);
+  else if(k==='d'||k==='D')$('bTheme').click();
+  else if(k==='l'||k==='L')$('bSide').click();
+  else if(k==='t'||k==='T')$('tGre').click();
+  else if(k==='+'||k==='=')$('zIn').click();
+  else if(k==='-'||k==='_')$('zOut').click();
+  else if(k==='?')keys();
+  else if(selected&&(k==='ArrowRight'||k==='ArrowLeft')){const b=$(k==='ArrowRight'?'pNext':'pPrev');if(b&&!b.disabled)b.click();}
+});
+
+/* ---------- guide + shortcuts modal ---------- */
+function openModal(html){$('guideBox').innerHTML=`<div style="display:flex;justify-content:flex-end;margin:-6px -8px 0 0"><button onclick="document.getElementById('guide').classList.remove('open')">Close ✕</button></div>`+html;$('guide').classList.add('open');}
+$('guide').addEventListener('click',e=>{if(e.target.id==='guide')e.target.classList.remove('open');});
+function keys(){openModal(`<h2>Keyboard shortcuts</h2><table>
+<tr><td><kbd>1</kbd>–<kbd>5</kbd></td><td>Jump to site 1 (HQ) … site 5 (Warehouse)</td></tr>
+<tr><td><kbd>I</kbd></td><td>Jump to the internet &amp; ISPs</td></tr><tr><td><kbd>F</kbd> or <kbd>0</kbd></td><td>Fit the whole network</td></tr>
+<tr><td><kbd>/</kbd></td><td>Search devices (Enter opens the first match)</td></tr><tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Previous / next device on the same floor</td></tr>
+<tr><td><kbd>+</kbd> <kbd>−</kbd></td><td>Zoom</td></tr><tr><td><kbd>T</kbd></td><td>Show / hide GRE tunnels</td></tr><tr><td><kbd>L</kbd></td><td>Show / hide the device list</td></tr>
+<tr><td><kbd>D</kbd></td><td>Dark / light mode</td></tr><tr><td><kbd>Esc</kbd></td><td>Close the panel</td></tr></table>
+<h3>Mouse</h3><ul><li>Scroll or pinch to zoom, drag to pan.</li><li>Double-click a site's background to zoom to that site.</li><li>Drag in the minimap (bottom right) to move around.</li><li>Hover a device for its name and IP; click it for config, cabling and details.</li></ul>`);}
+$('bKeys').onclick=keys;
+function guide(){
+  const sub=SITES.slice().sort((a,b)=>a.n-b.n).map(s=>`<tr><td>Site ${s.n} · ${s.name}</td><td>10.${s.n}.0.0/16</td><td>${s.hq?'0':s.n}</td><td>${s.hq?'200.1.1.2 (ISP1) / 200.2.2.2 (ISP2)':s.wan+' ('+s.isp+')'}</td><td>${s.hq?'hub':'172.16.'+s.n+'.0/30 + 172.17.'+s.n+'.0/30'}</td></tr>`).join('');
+  const vl=[10,11,20,30,40,50,60,99].map(v=>`<tr><td>${v}</td><td>${VNAME[v]}</td><td>10.SITE.${v}.0/24</td><td>${{10:'Staff PCs',11:'Finance PCs',20:'IP phones',30:'Cameras',40:'Staff Wi-Fi',50:'Servers (HQ only)',60:'Guest Wi-Fi',99:'Switch management + IT-ADMIN'}[v]}</td></tr>`).join('');
+  const t=(from,to,how,ok)=>`<tr><td>${from}</td><td>${to}</td><td>${how}</td><td class="${ok?'pass':'fail'}">${ok?'Works':'Blocked'}</td></tr>`;
+  openModal(`<h2>Build guide &amp; test checklist</h2>
+  <p>Passwords everywhere: <code>enable secret Cisco123!</code> · user <code>admin</code> / <code>Cisco123!</code> · OSPF key <code>${OSPFKEY}</code>. Use Packet Tracer 8.2 or newer, and save a new version after every stage. PT will crash at least once at this size.</p>
+  <h3>What's new in v2</h3><ul>
+  <li><span class="new">NEW</span><b>Backup GRE tunnels.</b> Every branch now has a second tunnel to HQ's ISP2 address (172.17.x.0/30, OSPF cost 100). If ISP1 fails, the sites can still reach each other.</li>
+  <li><span class="new">NEW</span><b>IP SLA failover.</b> HQ-EDGE pings ISP1 every 5 s. If ISP1 stops answering (even with the cable still up), the default route moves to ISP2 automatically.</li>
+  <li><span class="new">NEW</span><b>Split-scope DHCP at HQ.</b> CORE-1 hands out .21–.137 and CORE-2 hands out .138–.254, so users still get addresses if one core dies.</li>
+  <li><span class="new">NEW</span><b>DHCP snooping</b> on every access switch. Only the uplinks are trusted, so a rogue DHCP server plugged into a desk port is ignored.</li>
+  <li><span class="new">NEW</span><b>OSPF MD5 authentication</b> on every tunnel. A router without the key can't join OSPF.</li></ul>
+  <h3>Address plan</h3><table><tr><th>Site</th><th>Block</th><th>OSPF area</th><th>Public WAN</th><th>Tunnels</th></tr>${sub}</table>
+  <table style="margin-top:8px"><tr><th>VLAN</th><th>Name</th><th>Subnet</th><th>Used for</th></tr>${vl}<tr><td>999</td><td>BLACKHOLE</td><td>none</td><td>Native VLAN + unused ports</td></tr></table>
+  <p style="font-size:13px;color:var(--muted)">In every subnet .1 is the gateway (an HSRP virtual IP at HQ) and .1–.20 are kept out of DHCP. CME = ${CME}, NVR = ${NVR}, DNS = ${DNS}, Syslog/NTP = ${NTP}, IT-ADMIN = ${ADMIN}.</p>
+  <h3>Build order</h3><ol>
+  <li><b>Internet + ISPs.</b> Place INET-R and ISP1-3 (2911). <b>Power off</b>, add HWIC-2T modules (INET-R and ISP2 need two), then power on. Cable the serial links, clicking the router named in the cable column first so it becomes the DCE end. Paste the configs. Test: <code>show ip bgp summary</code> on INET-R should show 3 neighbours.</li>
+  <li><b>HQ core.</b> Place HQ-EDGE, HQ-CORE-1/2, the 4 floor switches and HQ-CME, then cable and paste. Test: <code>show etherchannel summary</code> (Po1 SU), <code>show standby brief</code> (CORE-1 Active), <code>show track</code> (Up).</li>
+  <li><b>HQ servers + IT-ADMIN.</b> Static IPs and services. Turn the NVR's IoT service on and sign up admin/admin.</li>
+  <li><b>One complete floor first.</b> Check every PC gets DHCP before building the rest.</li>
+  <li><b>Branches.</b> Edge, then DSW, then the floor switches. Test: <code>show ip ospf neighbor</code> should show HQ twice (Tunnel0 + Tunnel1) plus the DSW, and <code>show ip route ospf</code> should show O IA routes to the other sites.</li>
+  <li><b>Voice:</b> <code>show ephone registered</code> on HQ-CME. <b>Wireless + cameras:</b> swap the modules as each device's notes say.</li>
+  <li>If something won't pass traffic, remove the SVI ACL (<code>no ip access-group …</code>) to tell routing problems from filtering.</li></ol>
+  <h3>ACL test checklist</h3><table><tr><th>From</th><th>To</th><th>Test</th><th>Expected</th></tr>
+  ${t('Staff PC (any site)','web.netlab.local','Web browser',1)}${t('Staff PC','finance.netlab.local','Web browser',0)}${t('Finance PC (FIN01)','finance.netlab.local','Web browser',1)}
+  ${t('Staff PC','Finance PC','ping 10.x.11.x',0)}${t('Staff PC','Any switch','telnet / ssh to 10.x.99.x',0)}${t('HQ-IT-ADMIN','Any switch or router','ssh -l admin 10.x.99.x',1)}
+  ${t('Guest laptop','www.internet.com','Web browser',1)}${t('Guest laptop','HQ DNS 10.1.50.10','ping',0)}${t('Camera','NVR 10.1.50.20','registers on the IoT page',1)}
+  ${t('Camera','8.8.8.8','ping from camera',0)}${t('Phone at BRB','Phone at HQ','dial its number',1)}${t('INET-SRV browser','http://200.1.1.2','static NAT to HQ web server',1)}
+  ${t('INET-SRV','HQ-EDGE','ping 200.1.1.2 (EDGE-IN blocks inbound echo)',0)}</table>
+  <h3>Failover tests</h3><ul>
+  <li><b>Core:</b> power off HQ-CORE-1. <code>show standby brief</code> on CORE-2 should show Active, PCs keep pinging 10.1.10.1, and new PCs get .138+ addresses from CORE-2.</li>
+  <li><b>EtherChannel:</b> delete one of the two core-to-core cables. Po1 should stay up.</li>
+  <li><b>ISP1 failure:</b> on ISP1, shut Gi0/0 (the side facing HQ). Then on HQ-EDGE, <code>show track</code> should say Down and <code>show ip route static</code> should show the default via 200.2.2.1. On a branch edge, <code>show ip ospf neighbor</code> should show HQ only on Tunnel1. Pings between sites should keep working.</li>
+  <li><b>Internet from HQ during the outage:</b> run the 3 NAT lines at the bottom of the HQ-EDGE config. Packet Tracer can't move NAT to the other ISP by itself.</li></ul>`);}
+$('bGuide').onclick=guide;
+
+/* ---------- go ---------- */
+build();render();buildSide();legend();setupMini();setTheme(document.documentElement.dataset.theme);
+if(innerWidth<900)document.body.classList.add('nosb');
+requestAnimationFrame(()=>goZone('ALL',true));
+window.addEventListener('resize',()=>setVB());
+</script>
+</body>
+</html>
